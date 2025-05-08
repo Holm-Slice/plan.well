@@ -3,7 +3,7 @@ import QuarterBlock from "./QuarterBlock";
 
 export default function HourBlock({ hour, scrollRef }) {
   return (
-    <div ref={scrollRef} className="flex border-b border-gray-200">
+    <div ref={scrollRef} className="flex border-b border-gray-200 scroll-mt-16">
       <div className="w-16 py-1 text-center text-sm text-gray-500 font-semibold border-r border-gray-100">
         {hour.toString().padStart(2, "0")}:00
       </div>

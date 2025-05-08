@@ -2,27 +2,21 @@ import React, { useEffect, useRef } from "react";
 import HourBlock from "./HourBlock";
 
 export default function MainContent() {
-  const hours = Array.from({ length: 24 }, (_, i) => i);
-  const currentHourRef = useRef(null);
+  const containerRef = useRef(null);
+  const focusRef = useRef(null);
+  const curHour = new Date().getHours();
 
   useEffect(() => {
-    if (currentHourRef.current) {
-      currentHourRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    focusRef.current?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
-  const currentHour = new Date().getHours();
-
   return (
-    <div className="divide-y divide-gray-200 pr-2">
-      {hours.map((hour) => (
+    <div ref={containerRef} className="divide-y divide-gray-200 pb-32">
+      {Array.from({ length: 24 }, (_, h) => (
         <HourBlock
-          key={hour}
-          hour={hour}
-          scrollRef={hour === currentHour ? currentHourRef : null}
+          key={h}
+          hour={h}
+          scrollRef={h === curHour ? focusRef : null}
         />
       ))}
     </div>
