@@ -296,7 +296,7 @@ export default function DayPlanner() {
             className="w-full h-52 rounded-lg"
             loading="lazy"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator"
+            src="https://open.spotify.com/embed/playlist/2Xs2W2dIdFURmRifCJsm56?utm_source=generator"
           />
         </aside>
 

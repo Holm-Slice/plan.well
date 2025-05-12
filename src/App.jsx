@@ -10,15 +10,16 @@ import DayPlanner from "./components/DayPlanner";
 
 function App() {
   return (
-    <Router>
-      <div className="min-h-screen bg-gray-100 font-sans">
-        {/* <NavBar /> */}
-        <Routes>
-          <Route path="/" element={<Navigate to="/day" replace />} />
-          <Route path="/day" element={<DayPlanner />} />
-        </Routes>
-      </div>
-    </Router>
+    <DayPlanner />
+    // <Router>
+    //   <div className="min-h-screen bg-gray-100 font-sans">
+    //     {/* <NavBar /> */}
+    //     <Routes>
+    //       <Route path="/" element={<Navigate to="/day" replace />} />
+    //       <Route path="/day" element={<DayPlanner />} />
+    //     </Routes>
+    //   </div>
+    // </Router>
   );
 }
 
