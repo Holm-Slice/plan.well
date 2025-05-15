@@ -22,22 +22,20 @@
 // src/components/Header.jsx
 
 // src/components/Header.jsx
-import React from "react";
+// src/components/Header.jsx
+// src/components/Header.jsx
+import React, { forwardRef } from "react";
 
-export default function Header({
-  currentTime,
-  temperature,
-  selectedDate,
-  onToggleSidebar,
-}) {
-  return (
-    <header className="border-b border-gray-200">
+const Header = forwardRef(
+  ({ currentTime, temperature, selectedDate, onToggleSidebar }, ref) => (
+    <header
+      ref={ref} /* <── ref now attached  */
+      className="sticky top-0 z-50 bg-white border-b border-gray-200"
+    >
       <div className="flex items-center justify-between px-4 py-3 md:py-4">
-        {/* LEFT spacer so title stays centered on small */}
         <span className="block md:hidden w-6" />
 
-        {/* Center title */}
-        <div className="flex flex-col items-center flex-1 md:py-1">
+        <div className="flex flex-col items-center flex-1">
           <h1 className="text-lg md:text-xl font-semibold text-center">
             {selectedDate.toLocaleDateString(undefined, {
               weekday: "long",
@@ -47,11 +45,10 @@ export default function Header({
             })}
           </h1>
           <span className="text-sm text-gray-600 font-medium">
-            {currentTime} | {temperature}°
+            {currentTime} | {temperature}°
           </span>
         </div>
 
-        {/* ☰ toggle on the RIGHT (sm only) */}
         <button
           onClick={onToggleSidebar}
           className="block md:hidden text-2xl text-blue-600 w-6 text-right"
@@ -61,5 +58,7 @@ export default function Header({
         </button>
       </div>
     </header>
-  );
-}
+  )
+);
+
+export default Header;

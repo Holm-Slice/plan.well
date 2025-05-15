@@ -142,15 +142,9 @@ import MainContent from "./MainContent";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 
-/* ───── reusable Goals list ───── */
-/* ░░ Up‑to‑date Goals component ░░
-   • auto‑growing textarea that wraps text
-   • placeholder “Goal #”
-   • remove button always visible (no x‑scroll)
-   • Add‑Task button scrolls into view and never hides under Thoughts bar */
+/* ███─ Goals helper (unchanged) ─███ */
 function Goals({ tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
-  /* auto‑resize textarea */
-  const handleInput = (e, i) => {
+  const autoSize = (e, i) => {
     e.target.style.height = "auto";
     e.target.style.height = `${e.target.scrollHeight}px`;
     onEdit(i, e.target.value);
@@ -159,34 +153,25 @@ function Goals({ tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
   return (
     <section className="flex flex-col flex-1 min-h-0">
       <h2 className="text-lg font-semibold mb-3">Weekly Goals</h2>
-
-      {/* scrollable container (x‑scroll hidden) */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-3 pr-1 pb-24">
         <ul ref={listRef} className="space-y-3">
           {tasks.map((t, i) => (
             <li key={i} className="flex items-start gap-2">
-              {/* checkbox */}
               <input
                 type="checkbox"
                 checked={t.completed}
                 onChange={() => onToggle(i)}
                 className="mt-2 shrink-0 accent-blue-600"
               />
-
-              {/* auto‑growing, wrapping textarea */}
               <textarea
                 value={t.text}
-                onChange={(e) => handleInput(e, i)}
+                onChange={(e) => autoSize(e, i)}
                 rows={1}
                 placeholder={`Goal ${i + 1}`}
-                className={`
-                  flex-1 resize-none overflow-hidden border border-gray-300 rounded px-2 py-1
-                  whitespace-pre-wrap break-words
-                  ${t.completed ? "line-through text-gray-400" : ""}
-                `}
+                className={`flex-1 resize-none overflow-hidden border border-gray-300 rounded px-2 py-1 whitespace-pre-wrap break-words ${
+                  t.completed ? "line-through text-gray-400" : ""
+                }`}
               />
-
-              {/* remove button */}
               <button
                 onClick={() => onRemove(i)}
                 className="mt-2 shrink-0 text-red-500 hover:underline text-sm"
@@ -196,8 +181,6 @@ function Goals({ tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
             </li>
           ))}
         </ul>
-
-        {/* add‑task button directly under last goal */}
         <button
           onClick={() => {
             onAdd();
@@ -217,13 +200,33 @@ function Goals({ tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
   );
 }
 
-/* ───── main component ───── */
+/* ███─ DayPlanner ─███ */
 export default function DayPlanner() {
-  /* clock & temp */
+  /* ——— (1)  establish a CSS variable with ResizeObserver ——— */
+  const headerRef = useRef(null);
+  useEffect(() => {
+    const setVar = () => {
+      const h = headerRef.current?.offsetHeight || 0;
+      document.documentElement.style.setProperty("--header-h", `${h}px`);
+    };
+    setVar(); // initial
+    const ro = new ResizeObserver(setVar); // watch future changes
+    if (headerRef.current) ro.observe(headerRef.current);
+    window.addEventListener("resize", setVar); // orientation change
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", setVar);
+    };
+  }, []);
+
+  /* ——— (2)  small-screen sidebar toggle ——— */
+  const [open, setOpen] = useState(false);
+  const smallGrid = open ? "grid-cols-[2fr_1fr]" : "grid-cols-1";
+
+  /* ——— (3)  clock & weather (unchanged) ——— */
   const [clock, setClock] = useState("");
   const [temp, setTemp] = useState("--");
   const [date, setDate] = useState(new Date());
-
   useEffect(() => {
     const tick = () => {
       const d = new Date();
@@ -236,7 +239,6 @@ export default function DayPlanner() {
     };
     tick();
     const id = setInterval(tick, 60_000);
-
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       fetch(
         `https://api.openweathermap.org/data/2.5/weather?lat=${coords.latitude}&lon=${coords.longitude}&units=metric&appid=YOUR_API_KEY`
@@ -248,65 +250,70 @@ export default function DayPlanner() {
     return () => clearInterval(id);
   }, []);
 
-  /* goals state */
+  /* ——— (4)  goals state (unchanged) ——— */
   const [tasks, setTasks] = useState(() =>
     JSON.parse(localStorage.getItem("weeklyGoals") || "[]")
   );
   const listRef = useRef(null);
-
   const add = () => setTasks((p) => [...p, { text: "", completed: false }]);
   const toggle = (i) =>
     setTasks((p) =>
       p.map((t, idx) => (idx === i ? { ...t, completed: !t.completed } : t))
     );
-  const edit = (i, text) =>
-    setTasks((p) => p.map((t, idx) => (idx === i ? { ...t, text } : t)));
+  const edit = (i, txt) =>
+    setTasks((p) => p.map((t, idx) => (idx === i ? { ...t, text: txt } : t)));
   const remove = (i) => setTasks((p) => p.filter((_, idx) => idx !== i));
+  useEffect(
+    () => localStorage.setItem("weeklyGoals", JSON.stringify(tasks)),
+    [tasks]
+  );
 
-  useEffect(() => {
-    localStorage.setItem("weeklyGoals", JSON.stringify(tasks));
-  }, [tasks]);
-
-  /* small‑screen sidebar toggle */
-  const [open, setOpen] = useState(false);
-
-  /* dynamic grid cols on small */
-  const smallGrid = open ? "grid-cols-[2fr_1fr]" : "grid-cols-1";
+  /* ——— (5)  sidebars / timeline share same style ——— */
+  const sticky = "sticky top-0 h-screen overflow-y-auto bg-white";
+  const padVar = {
+    paddingTop: "var(--header-h)",
+    height: "calc(100vh - var(--header-h))",
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-100">
-      {/* header */}
-      <div className="sticky top-0 z-50 bg-white shadow">
-        <Header
-          currentTime={clock}
-          temperature={temp}
-          selectedDate={date}
-          onToggleSidebar={() => setOpen((o) => !o)}
-        />
-      </div>
+      {/* Header (ref for measurement) */}
+      <Header
+        ref={headerRef}
+        currentTime={clock}
+        temperature={temp}
+        selectedDate={date}
+        onToggleSidebar={() => setOpen((o) => !o)}
+      />
 
-      {/* main area */}
+      {/* Main grid */}
       <div
         className={`flex-1 grid ${smallGrid} md:grid-cols-[300px_1fr_300px] min-h-0 overflow-hidden transition-[grid-template-columns] duration-300`}
       >
-        {/* left sidebar (md+) */}
-        <aside className="hidden md:flex flex-col gap-4 sticky top-[4rem] h-[calc(100vh-4rem)] overflow-y-auto bg-white border-r border-gray-200 p-4">
+        {/* Left sidebar md+ */}
+        <aside
+          className={`${sticky} hidden md:flex flex-col gap-4 border-r border-gray-200 p-4`}
+          style={padVar}
+        >
           <Calendar value={date} onChange={setDate} />
           <iframe
             className="w-full h-52 rounded-lg"
             loading="lazy"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            src="https://open.spotify.com/embed/playlist/2Xs2W2dIdFURmRifCJsm56?utm_source=generator"
+            src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator"
           />
         </aside>
 
-        {/* timeline */}
-        <main className="overflow-y-auto h-[calc(100vh-4rem)] px-2">
+        {/* Timeline */}
+        <main className="overflow-y-auto px-2" style={padVar}>
           <MainContent />
         </main>
 
-        {/* right sidebar (md+) */}
-        <aside className="hidden md:flex sticky top-[4rem] h-[calc(100vh-4rem)] overflow-y-auto bg-white border-l border-gray-200 p-4">
+        {/* Right sidebar md+ */}
+        <aside
+          className={`${sticky} hidden md:flex border-l border-gray-200 p-4`}
+          style={padVar}
+        >
           <Goals
             tasks={tasks}
             onAdd={add}
@@ -317,17 +324,18 @@ export default function DayPlanner() {
           />
         </aside>
 
-        {/* right sidebar SMALL (only when open) */}
+        {/* Right sidebar small */}
         {open && (
-          <aside className="sticky top-[4rem] h-[calc(100vh-4rem)] overflow-y-auto bg-white border-l border-gray-200 p-4 flex flex-col gap-2 md:hidden">
-            {/* close btn inside sidebar */}
+          <aside
+            className={`${sticky} md:hidden flex flex-col gap-2 border-l border-gray-200 p-4`}
+            style={padVar}
+          >
             <button
               onClick={() => setOpen(false)}
               className="self-end text-xl text-gray-500"
             >
               ✕
             </button>
-
             <Goals
               tasks={tasks}
               onAdd={add}
@@ -336,24 +344,20 @@ export default function DayPlanner() {
               onRemove={remove}
               listRef={listRef}
             />
-
-            {/* Spotify embed */}
             <iframe
-              className="w-full h-80 rounded-lg"
+              className="w-full h-52 rounded-lg"
               loading="lazy"
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              src="https://open.spotify.com/embed/playlist/37i9dQZF1EIfjzgnbx4yqL?utm_source=generator"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator"
             />
           </aside>
         )}
       </div>
 
-      {/* thoughts bar */}
+      {/* Thoughts */}
       <div className="mb-8">
         <ThoughtsBar />
       </div>
     </div>
   );
 }
-
-//

@@ -27,8 +27,8 @@ export default function WeeklyGoals() {
   };
 
   return (
-    <div className="sticky top-12 z-40 bg-white h-fit self-start border-l border-gray-200 p-4">
-      <h2 className="text-lg font-semibold mb-2">Weekly Goals</h2>
+    <div className="sticky top-0 z-40 bg-white h-fit self-start border-l border-gray-200 p-4">
+      <h2 className="text-lg font-semibold mb-2">Goals / Tasks</h2>
       <ul className="space-y-2">
         {tasks.map((task, idx) => (
           <li key={idx} className="flex items-center gap-2">
