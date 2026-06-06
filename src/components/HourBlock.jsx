@@ -1,17 +1,35 @@
 import React from "react";
 import QuarterBlock from "./QuarterBlock";
 
-export default function HourBlock({ hour, scrollRef }) {
+export default function HourBlock({ hour, scrollRef, isCurrent }) {
   return (
-    <div ref={scrollRef} className="flex border-b border-gray-200 scroll-mt-16">
-      <div className="w-16 py-1 text-center text-sm text-gray-500 font-semibold border-r border-gray-100">
-        {hour.toString().padStart(2, "0")}:00
+    <div
+      ref={scrollRef}
+      className={`flex scroll-mt-20 border-b hobo-rule ${
+        isCurrent ? "bg-fuji-sunset-orange/10" : ""
+      }`}
+    >
+      {/* time gutter */}
+      <div className="w-12 shrink-0 border-r border-fuji-border pt-1 pr-1.5 text-right">
+        <span
+          className={`text-xs tabular-nums ${
+            isCurrent
+              ? "font-bold text-fuji-sunset-orange"
+              : "font-medium text-fuji-text-medium"
+          }`}
+        >
+          {hour.toString().padStart(2, "0")}
+        </span>
       </div>
+
+      {/* quarter-hour writing lines */}
       <div className="flex-1 grid grid-rows-4">
-        {["00", "15", "30", "45"].map((min) => (
+        {["00", "15", "30", "45"].map((min, idx) => (
           <QuarterBlock
             key={min}
+            minute={min}
             label={`${hour.toString().padStart(2, "0")}:${min}`}
+            first={idx === 0}
           />
         ))}
       </div>

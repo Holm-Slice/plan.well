@@ -4,15 +4,22 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import DayPlanner from "./components/DayPlanner";
+import DayPlanner from "./Components/DayPlanner";
+import ThoughtsBar from "./Components/ThoughtsBar";
 
 // import NavBar from "./components/NavBar";
 
 function App() {
   return (
-    <DayPlanner />
+    <div className="min-h-screen bg-fuji-paper text-fuji-text-dark font-sans">
+      <DayPlanner />
+      {/* Thoughts */}
+      <div className="mb-8">
+        <ThoughtsBar />
+      </div>
+    </div>
     // <Router>
-    //   <div className="min-h-screen bg-gray-100 font-sans">
+    //   <div className="min-h-screen bg-gray-100 font-sans"> // Note: Original had bg-gray-100
     //     {/* <NavBar /> */}
     //     <Routes>
     //       <Route path="/" element={<Navigate to="/day" replace />} />

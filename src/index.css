@@ -1,1 +1,51 @@
 @import "tailwindcss";
+
+@theme {
+  /* New Palette: Inspired by Japanese Pixel Art & Mt. Fuji */
+
+  /* Backgrounds */
+  --color-fuji-sky-dark: #2c3e50; /* Deep indigo/blue for main background or dark elements */
+  --color-fuji-sky-light: #a2d5f2; /* Lighter sky blue for accents or secondary backgrounds */
+  --color-fuji-paper: #fdf6e3; /* Warm off-white, like aged paper or soft light */
+  --color-fuji-content-bg: #faf0e6; /* Slightly different off-white for content areas */
+
+  /* Text */
+  --color-fuji-text-dark: #34495e; /* Dark slate blue/gray for primary text */
+  --color-fuji-text-medium: #7f8c8d; /* Medium gray for secondary text */
+  --color-fuji-text-light: #bdc3c7; /* Light gray for subtle text or disabled states */
+
+  /* Accents & Highlights (from Fuji & Plants) */
+  --color-fuji-sunset-pink: #e74c3c; /* Coral/pink from Fuji sunset clouds */
+  --color-fuji-sunset-orange: #f39c12; /* Orange from Fuji sunset clouds */
+  --color-fuji-pagoda-red: #c0392b; /* Red from pagoda accents */
+
+  --color-plant-green-deep: #27ae60; /* Deep green from plants */
+  --color-plant-green-medium: #2ecc71; /* Medium vibrant green */
+  --color-plant-green-light: #82e0aa; /* Light, fresh green */
+  --color-plant-pot-terracotta: #e67e22; /* Terracotta pot color */
+  --color-plant-pot-dark: #5d6d7e; /* Dark gray pot color */
+
+  /* Borders & Dividers */
+  --color-fuji-border: #d3d3d3; /* Neutral light gray for borders */
+  --color-fuji-shadow: rgba(
+    44,
+    62,
+    80,
+    0.2
+  ); /* Shadow color based on fuji-sky-dark */
+
+  /* Fonts */
+  --font-family-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; /* Keeping Inter, adding fallbacks */
+  --font-family-pixel: "Press Start 2P", "Courier New", Courier, monospace; /* Optional pixel font if we want to use it */
+}
+
+/* Apply base font and background to body */
+@layer base {
+  body {
+    font-family: var(--font-family-sans);
+    background-color: var(
+      --color-fuji-sky-dark
+    ); /* Default to a dark background */
+    color: var(--color-fuji-text-medium); /* Default text color */
+  }
+}

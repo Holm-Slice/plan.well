@@ -1,0 +1,192 @@
+/* React Calendar Overrides for Lofi Zen Theme */
+
+/* Main calendar container */
+.react-calendar {
+  width: 100%;
+  max-width: 100%;
+  background: #ffffff; /* zen-paper */
+  border: 1px solid #dcdcdc; /* zen-border */
+  border-radius: 0.5rem; /* Softer corners */
+  font-family: Inter, sans-serif; /* zen-fontFamily.sans */
+  line-height: 1.25em;
+  box-shadow:
+    0 4px 6px -1px rgba(220, 220, 220, 0.5),
+    0 2px 4px -2px rgba(220, 220, 220, 0.5); /* zen-border / 50% */
+}
+
+/* Navigation buttons (prev, next, month/year) */
+.react-calendar__navigation button {
+  color: #a8d8ea; /* zen-primary */
+  min-width: 44px;
+  background: none;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+.react-calendar__navigation button:enabled:hover,
+.react-calendar__navigation button:enabled:focus {
+  background-color: #f8f5f2; /* zen-bg */
+}
+.react-calendar__navigation button[disabled] {
+  color: rgba(136, 136, 136, 0.5); /* zen-text-light / 50% */
+  background-color: transparent;
+}
+
+/* Weekday names */
+.react-calendar__month-view__weekdays__weekday {
+  padding: 0.5em;
+  font-weight: 600;
+  color: #5c5c5c; /* zen-text */
+  text-decoration: none; /* Remove underline from abbr */
+}
+.react-calendar__month-view__weekdays__weekday abbr[title] {
+  text-decoration: none; /* Ensure no underline */
+}
+
+/* Day tiles */
+.react-calendar__tile {
+  max-width: 100%;
+  padding: 10px 6.6667px;
+  background: none;
+  text-align: center;
+  line-height: 16px;
+  color: #5c5c5c; /* zen-text */
+  border-radius: 0.375rem; /* Softer corners for tiles */
+}
+.react-calendar__tile:disabled {
+  color: rgba(136, 136, 136, 0.5); /* zen-text-light / 50% */
+  background-color: transparent;
+}
+.react-calendar__tile:enabled:hover,
+.react-calendar__tile:enabled:focus {
+  background-color: #f8f5f2; /* zen-bg */
+}
+
+/* Current day */
+.react-calendar__tile--now {
+  background: rgba(243, 213, 165, 0.5); /* zen-secondary / 50% */
+  font-weight: bold;
+}
+.react-calendar__tile--now:enabled:hover,
+.react-calendar__tile--now:enabled:focus {
+  background: rgba(243, 213, 165, 0.75); /* zen-secondary / 75% */
+}
+
+/* Active (selected) day */
+.react-calendar__tile--active {
+  background: #a8d8ea; /* zen-primary */
+  color: white; /* Or a very light zen color for contrast */
+  font-weight: bold;
+}
+.react-calendar__tile--active:enabled:hover,
+.react-calendar__tile--active:enabled:focus {
+  background: rgba(168, 216, 234, 0.9); /* zen-primary / 90% */
+}
+
+/* Days from other months */
+.react-calendar__month-view__days__day--neighboringMonth {
+  color: rgba(136, 136, 136, 0.75); /* zen-text-light / 75% */
+}
+
+/* Ensure borders between tiles are subtle or non-existent for a cleaner look */
+.react-calendar__month-view__days__day {
+  border: none; /* Remove default borders if any */
+}
+.react-calendar__year-view .react-calendar__tile,
+.react-calendar__decade-view .react-calendar__tile,
+.react-calendar__century-view .react-calendar__tile {
+  padding: 2em 0.5em;
+}
+
+/* Spotify Player Grow Light Effect */
+.spotify-grow-light {
+  position: absolute;
+  bottom: 0; /* Position at the bottom of the SpotifyPlayer's relative container */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150%; /* Wider than the player to give a spread effect */
+  height: 100px; /* Adjust height of the light effect */
+  pointer-events: none; /* So it doesn't interfere with player controls */
+  z-index: -1; /* Behind the iframe content if needed, though iframe might obscure it */
+}
+
+.spotify-grow-light::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at bottom,
+    rgba(255, 255, 224, 0.6) 0%,
+    /* Light yellow, adjust color for "grow light" */ rgba(255, 255, 224, 0.4)
+      30%,
+    rgba(255, 255, 224, 0.1) 60%,
+    transparent 80%
+  );
+  filter: blur(20px); /* Soften the glow */
+  opacity: 0.7; /* Adjust overall intensity */
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0; /* Shape the bottom glow */
+}
+
+/* Ensure the iframe itself has a transparent background if possible, or a z-index if needed */
+/* Note: Styling iframe content directly is limited, but we can try to layer the glow */
+/* The Spotify embed might have its own background that could cover this. */
+/* We might need to adjust z-index on the iframe or its container if the glow is hidden. */
+/* For example, if the SpotifyPlayer component's main div has a background, this glow might be under it. */
+/* The iframe in SpotifyPlayer.jsx is inside a div with class "relative". */
+/* The .spotify-grow-light div is a sibling to the iframe. */
+
+/* ───────────────────────────────────────────────
+   Hobonichi Techo – paper, grid & timetable styles
+   ─────────────────────────────────────────────── */
+
+/* Signature paper background (dot-grid removed) */
+.hobo-grid {
+  background-color: #fdf6e3; /* fuji-paper */
+}
+
+/* Lighter cell / week view background (dot-grid removed) */
+.hobo-grid-soft {
+}
+
+/* Thin ruled-line look used by the daily timeline */
+.hobo-rule {
+  border-color: rgba(120, 110, 90, 0.22);
+}
+
+/* Tabs */
+.hobo-tab {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 1.1rem;
+  border-radius: 9999px;
+  color: #7f8c8d; /* fuji-text-medium */
+  transition: all 0.18s ease;
+  border: 1px solid transparent;
+}
+.hobo-tab:hover {
+  color: #34495e; /* fuji-text-dark */
+}
+.hobo-tab--active {
+  color: #34495e;
+  background: #fdf6e3;
+  border-color: rgba(120, 110, 90, 0.3);
+  box-shadow: 0 1px 2px rgba(44, 62, 80, 0.08);
+}
+
+/* Transparent "write on the line" inputs */
+.hobo-write {
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  width: 100%;
+  font-size: 0.78rem;
+  line-height: 1.2rem;
+  color: #34495e;
+}
+.hobo-write::placeholder {
+  color: rgba(127, 140, 141, 0.45);
+}

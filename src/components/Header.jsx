@@ -30,7 +30,7 @@ const Header = forwardRef(
   ({ currentTime, temperature, selectedDate, onToggleSidebar }, ref) => (
     <header
       ref={ref} /* <── ref now attached  */
-      className="sticky top-0 z-50 bg-white border-b border-gray-200"
+      className="sticky top-0 z-50 bg-fuji-content-bg border-b border-fuji-border" /* Updated classes */
     >
       <div className="flex items-center justify-between px-4 py-3 md:py-4">
         <span className="block md:hidden w-6" />
@@ -44,14 +44,16 @@ const Header = forwardRef(
               day: "numeric",
             })}
           </h1>
-          <span className="text-sm text-gray-600 font-medium">
+          <span className="text-sm text-fuji-text-medium font-medium">
+            {" "}
+            {/* Updated text color */}
             {currentTime} | {temperature}°
           </span>
         </div>
 
         <button
           onClick={onToggleSidebar}
-          className="block md:hidden text-2xl text-blue-600 w-6 text-right"
+          className="block md:hidden text-2xl text-fuji-sunset-orange w-6 text-right" /* Updated text color */
           title="Open sidebar"
         >
           ☰

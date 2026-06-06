@@ -4,7 +4,7 @@ import "react-calendar/dist/Calendar.css";
 
 export default function Sidebar({ selectedDate, setSelectedDate }) {
   return (
-    <div className="sticky top-0 z-40 bg-white h-fit self-start border-r border-gray-200 p-4 text-sm font-medium">
+    <div className="sticky top-0 h-[calc(100vh-6rem)] overflow-y-auto bg-white border-r border-gray-200 p-4">
       <Calendar
         onChange={setSelectedDate}
         value={selectedDate}

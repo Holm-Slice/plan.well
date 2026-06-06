@@ -1,17 +1,23 @@
 import React, { useState } from "react";
 
-export default function QuarterBlock({ label }) {
+export default function QuarterBlock({ minute, first }) {
   const [text, setText] = useState("");
 
   return (
-    <div className="border-t border-gray-100 px-1 py-0.5">
-      <label className="text-xs text-gray-400 block">{label}</label>
+    <div
+      className={`flex items-start gap-1.5 px-1.5 min-h-[1.6rem] ${
+        first ? "" : "border-t border-dotted hobo-rule"
+      }`}
+    >
+      <span className="w-6 shrink-0 pt-1 text-[10px] tabular-nums text-fuji-text-light">
+        :{minute}
+      </span>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full text-sm p-1 border border-gray-200 rounded resize-none bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="hobo-write py-1"
         rows={1}
-        placeholder="Add note or agenda..."
+        placeholder=""
       />
     </div>
   );
