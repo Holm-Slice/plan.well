@@ -251,7 +251,7 @@ export default function DayPlanner() {
       </div>
 
       {/* Thoughts bar — hidden on the month view */}
-      {view !== "month" && <ThoughtsBar />}
+      {view !== "month" && <ThoughtsBar date={date} />}
     </div>
   );
 }

@@ -32,9 +32,7 @@ authRouter.post(
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
-      data: { email, passwordHash, thought: { create: {} } },
-    });
+    const user = await prisma.user.create({ data: { email, passwordHash } });
 
     res.status(201).json({ token: signToken(user.id), email: user.email });
   }),

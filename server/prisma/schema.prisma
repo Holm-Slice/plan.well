@@ -17,7 +17,7 @@ model User {
   dayNotes    DayNote[]
   weekMemos   WeekMemo[]
   goals       Goal[]
-  thought     Thought?
+  thoughts    Thought[]
 }
 
 /* one scheduled block, shared by Day / Week / Month views */
@@ -75,11 +75,16 @@ model Goal {
   @@index([userId, date])
 }
 
-/* single reflections blob per user (footer bar) */
+/* one reflection entry per calendar day (footer bar) — enables the weekly
+   review hub to aggregate "what did I reflect on this week" */
 model Thought {
   id     String  @id @default(cuid())
-  userId String  @unique
+  userId String
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date   String // ISO date
   text   String  @default("")
   open   Boolean @default(true)
+
+  @@unique([userId, date])
+  @@index([userId, date])
 }

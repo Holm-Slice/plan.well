@@ -91,9 +91,32 @@ export function PlannerProvider({ children }) {
     };
   };
 
-  /* ——— reflections footer ——— */
-  const [thoughts, setThoughts] = useStoredState("thoughts", "");
-  const [thoughtsOpen, setThoughtsOpen] = useStoredState("thoughtsOpen", true);
+  /* ——— reflections footer, one entry per calendar day ——— */
+  const [thoughtsByDate, setThoughtsByDate] = useStoredState(
+    "hoboThoughts",
+    () => {
+      // one-time migration: fold the old single ongoing blob into today's entry
+      const legacyText = localStorage.getItem("thoughts");
+      if (!legacyText) return {};
+      const legacyOpen = localStorage.getItem("thoughtsOpen") !== "false";
+      return { [isoDay(new Date())]: { text: legacyText, open: legacyOpen } };
+    },
+  );
+  const thoughtsFor = (date) => {
+    const dayKey = isoDay(date);
+    const entry = thoughtsByDate[dayKey] || { text: "", open: true };
+    const setEntry = (fn) =>
+      setThoughtsByDate((p) => ({
+        ...p,
+        [dayKey]: fn(p[dayKey] || { text: "", open: true }),
+      }));
+    return {
+      text: entry.text,
+      open: entry.open,
+      setText: (text) => setEntry((e) => ({ ...e, text })),
+      setOpen: (open) => setEntry((e) => ({ ...e, open })),
+    };
+  };
 
   const value = {
     events,
@@ -104,10 +127,8 @@ export function PlannerProvider({ children }) {
     setWeekMemo,
     weeklyGoals: weeklyGoalsApi,
     dailyGoalsFor,
-    thoughts,
-    setThoughts,
-    thoughtsOpen,
-    setThoughtsOpen,
+    thoughtsByDate,
+    thoughtsFor,
   };
 
   return (

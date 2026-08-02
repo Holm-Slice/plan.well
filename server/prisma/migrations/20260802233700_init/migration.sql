@@ -62,6 +62,7 @@ CREATE TABLE "Goal" (
 CREATE TABLE "Thought" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
+    "date" TEXT NOT NULL,
     "text" TEXT NOT NULL DEFAULT '',
     "open" BOOLEAN NOT NULL DEFAULT true,
 
@@ -87,7 +88,10 @@ CREATE UNIQUE INDEX "WeekMemo_userId_date_key" ON "WeekMemo"("userId", "date");
 CREATE INDEX "Goal_userId_date_idx" ON "Goal"("userId", "date");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Thought_userId_key" ON "Thought"("userId");
+CREATE INDEX "Thought_userId_date_idx" ON "Thought"("userId", "date");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Thought_userId_date_key" ON "Thought"("userId", "date");
 
 -- AddForeignKey
 ALTER TABLE "Event" ADD CONSTRAINT "Event_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

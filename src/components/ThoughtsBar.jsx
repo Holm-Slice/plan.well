@@ -1,13 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { usePlanner } from "../state/PlannerContext";
 
-export default function ThoughtsBar() {
-  const {
-    thoughts,
-    setThoughts,
-    thoughtsOpen: open,
-    setThoughtsOpen: setOpen,
-  } = usePlanner();
+export default function ThoughtsBar({ date = new Date() }) {
+  const { thoughtsFor } = usePlanner();
+  const { text: thoughts, open, setText: setThoughts, setOpen } = thoughtsFor(date);
   const barRef = useRef(null);
 
   /* publish the bar's height so the layout can reserve space for it */
@@ -35,7 +31,7 @@ export default function ThoughtsBar() {
       <div className="flex items-center justify-between px-4 py-2">
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpen(!open)}
           className="flex items-center gap-2 text-sm font-semibold text-fuji-text-dark"
           aria-expanded={open}
           aria-controls="thoughts"
@@ -58,7 +54,7 @@ export default function ThoughtsBar() {
           )}
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpen(!open)}
             aria-label={open ? "Minimize thoughts" : "Expand thoughts"}
             className="flex h-6 w-6 items-center justify-center rounded-full text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
           >

@@ -9,24 +9,24 @@ export const thoughtRouter = Router();
 thoughtRouter.get(
   "/",
   asyncHandler(async (req, res) => {
-    const thought = await prisma.thought.upsert({
+    const thoughts = await prisma.thought.findMany({
       where: { userId: req.userId },
-      update: {},
-      create: { userId: req.userId },
+      orderBy: { date: "asc" },
     });
-    res.json(thought);
+    res.json(thoughts);
   }),
 );
 
+/* upsert a single day's reflection */
 thoughtRouter.put(
   "/",
   validate(thoughtSchema),
   asyncHandler(async (req, res) => {
-    const { text, open } = req.body;
+    const { date, text, open } = req.body;
     const thought = await prisma.thought.upsert({
-      where: { userId: req.userId },
+      where: { userId_date: { userId: req.userId, date } },
       update: { text, open },
-      create: { userId: req.userId, text: text ?? "", open: open ?? true },
+      create: { userId: req.userId, date, text, open },
     });
     res.json(thought);
   }),

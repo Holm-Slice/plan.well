@@ -54,6 +54,7 @@ export const goalUpdateSchema = z.object({
 });
 
 export const thoughtSchema = z.object({
-  text: z.string().max(20000).optional(),
-  open: z.boolean().optional(),
+  date: isoDate,
+  text: z.string().max(20000).optional().default(""),
+  open: z.boolean().optional().default(true),
 });
