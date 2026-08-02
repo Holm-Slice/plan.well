@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import EventNotes from "./EventNotes";
 
 const DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const DAY_MS = 86400000;
@@ -172,6 +173,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
           startTime: DEFAULT_START_TIME,
           endTime: DEFAULT_END_TIME,
           color: COLORS[0].bg,
+          notes: [],
           isNew: true,
         });
       } else if (d.type === "move" && !d.moved) {
@@ -313,6 +315,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
       startTime: DEFAULT_START_TIME,
       endTime: DEFAULT_END_TIME,
       color: COLORS[0].bg,
+      notes: [],
       isNew: true,
     });
   const openEdit = (ev) =>
@@ -341,6 +344,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
           startTime,
           endTime,
           color: draft.color,
+          notes: draft.notes || [],
         },
       ]);
     } else {
@@ -355,6 +359,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
                 startTime,
                 endTime,
                 color: draft.color,
+                notes: draft.notes || [],
               }
             : e,
         ),
@@ -389,49 +394,52 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
       : null;
 
   return (
-    <div className="hobo-grid flex min-h-full flex-col pb-32">
-      {/* month label + navigation */}
-      <div className="flex items-center justify-center gap-3 px-3 pt-3 pb-2">
-        <button
-          onClick={goPrevMonth}
-          aria-label="Previous month"
-          className="flex h-7 w-7 items-center justify-center rounded-full text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
-        >
-          ‹
-        </button>
-        <span className="min-w-[9rem] text-center text-sm font-semibold tracking-wide text-fuji-text-dark">
-          {viewDate.toLocaleDateString(undefined, {
-            month: "long",
-            year: "numeric",
-          })}
-        </span>
-        <button
-          onClick={goNextMonth}
-          aria-label="Next month"
-          className="flex h-7 w-7 items-center justify-center rounded-full text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
-        >
-          ›
-        </button>
-        <button
-          onClick={goToday}
-          className="ml-2 rounded-full border border-fuji-border px-2.5 py-0.5 text-[11px] font-medium text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
-        >
-          Today
-        </button>
-      </div>
-
-      {/* weekday header */}
-      <div className="grid grid-cols-7 border-y border-fuji-border bg-fuji-paper/95">
-        {DAY_NAMES.map((n, i) => (
-          <div
-            key={n}
-            className={`border-r border-fuji-border py-1 text-center text-[10px] font-semibold tracking-widest last:border-r-0 ${
-              i >= 5 ? "text-fuji-sunset-orange/80" : "text-fuji-text-medium"
-            }`}
+    <div className="hobo-grid flex min-h-full flex-col pb-2">
+      {/* sticky month header: nav/date range + weekday columns */}
+      <div className="sticky top-0 z-30 bg-fuji-content-bg">
+        {/* month label + navigation */}
+        <div className="relative flex items-center justify-center gap-3 px-3 pt-2 pb-1">
+          <button
+            onClick={goPrevMonth}
+            aria-label="Previous month"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
           >
-            {n}
-          </div>
-        ))}
+            ‹
+          </button>
+          <span className="min-w-[9rem] text-center text-sm font-semibold tracking-wide text-fuji-text-dark">
+            {viewDate.toLocaleDateString(undefined, {
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+          <button
+            onClick={goNextMonth}
+            aria-label="Next month"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
+          >
+            ›
+          </button>
+          <button
+            onClick={goToday}
+            className="absolute right-3 rounded-full border border-fuji-border px-2.5 py-0.5 text-[11px] font-medium text-fuji-text-medium transition-colors hover:bg-fuji-sunset-orange/15 hover:text-fuji-text-dark"
+          >
+            Today
+          </button>
+        </div>
+
+        {/* weekday header */}
+        <div className="grid grid-cols-7 border-y border-fuji-border">
+          {DAY_NAMES.map((n, i) => (
+            <div
+              key={n}
+              className={`border-r border-fuji-border py-1 text-center text-[10px] font-semibold tracking-widest last:border-r-0 ${
+                i >= 5 ? "text-fuji-sunset-orange/80" : "text-fuji-text-medium"
+              }`}
+            >
+              {n}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* weeks */}
@@ -445,7 +453,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
               for (let c = s.startCol; c <= s.endCol; c++) hiddenByCol[c]++;
           });
           const minH = Math.max(
-            6,
+            4.5,
             1.9 +
               Math.min(laneCount, MAX_LANES) * 1.45 +
               (laneCount > MAX_LANES ? 1.2 : 0),
@@ -746,6 +754,11 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
                 ))}
               </div>
             </div>
+
+            <EventNotes
+              notes={draft.notes || []}
+              onChange={(notes) => setDraft({ ...draft, notes })}
+            />
 
             <div className="flex items-center justify-between">
               {!draft.isNew ? (

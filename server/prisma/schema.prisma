@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  events      Event[]
+  dayNotes    DayNote[]
+  weekMemos   WeekMemo[]
+  goals       Goal[]
+  thought     Thought?
+}
+
+/* one scheduled block, shared by Day / Week / Month views */
+model Event {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  start     String   // ISO date, e.g. "2026-08-02"
+  end       String   // ISO date; multi-day events have end > start
+  startTime String   // "HH:MM"
+  endTime   String   // "HH:MM"
+  color     String
+  notes     Json     @default("[]") // array of bullet strings
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, start])
+}
+
+/* per-hour writing space in Day view */
+model DayNote {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date   String // ISO date
+  hour   Int    // 0-23
+  text   String
+
+  @@unique([userId, date, hour])
+  @@index([userId, date])
+}
+
+/* all-day memo row in Week view */
+model WeekMemo {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date   String // ISO date
+  text   String
+
+  @@unique([userId, date])
+}
+
+/* weekly goals (date = null) and daily goals (date = specific day) share a table */
+model Goal {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String?  // null = weekly goal; set = daily goal for that ISO date
+  text      String
+  completed Boolean  @default(false)
+  position  Int      @default(0)
+
+  @@index([userId, date])
+}
+
+/* single reflections blob per user (footer bar) */
+model Thought {
+  id     String  @id @default(cuid())
+  userId String  @unique
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text   String  @default("")
+  open   Boolean @default(true)
+}

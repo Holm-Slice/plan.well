@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   HOURS,
   HOUR_REM,
+  ROWS,
   DAY_START_MIN,
   DAY_END_MIN,
   RANGE_MIN,
@@ -14,10 +15,12 @@ import {
   toMin,
   toTime,
   clampMin,
-  snapMin,
+  floorSnapMin,
   fmtTime,
   layoutDay,
 } from "./timeGrid";
+import EventNotes from "./EventNotes";
+import { usePlanner } from "../state/PlannerContext";
 
 const DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
@@ -41,14 +44,8 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
   const todayStr = new Date().toDateString();
 
   /* persisted all-day memos (events are lifted to the shared store) */
-  const [memos, setMemos] = useState(() =>
-    JSON.parse(localStorage.getItem("hoboWeekMemos") || "{}"),
-  );
-  useEffect(
-    () => localStorage.setItem("hoboWeekMemos", JSON.stringify(memos)),
-    [memos],
-  );
-  const setMemo = (d, v) => setMemos((p) => ({ ...p, [isoDay(d)]: v }));
+  const { weekMemos: memos, setWeekMemo } = usePlanner();
+  const setMemo = (d, v) => setWeekMemo(isoDay(d), v);
 
   const [draft, setDraft] = useState(null); // event editor modal
   const [drag, setDrag] = useState(null); // transient drag state
@@ -77,7 +74,7 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
     );
     const frac = (clientY - r.top) / r.height;
     const rawMin = DAY_START_MIN + frac * RANGE_MIN;
-    const min = clampMin(snapMin(rawMin));
+    const min = clampMin(floorSnapMin(rawMin));
     const hour = Math.max(
       HOURS[0],
       Math.min(HOURS[HOURS.length - 1], Math.floor(rawMin / 60)),
@@ -85,17 +82,21 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
     return { day: col, min, hour };
   };
 
+  /* the latest slot a new event may start in (keeps it inside the day) */
+  const lastStart = DAY_END_MIN - SNAP;
+
   /* ——— begin a fresh create drag from empty grid space ——— */
   const beginCreate = (e) => {
     if (e.button !== 0) return;
     const hit = hitTest(e.clientX, e.clientY);
     if (!hit) return;
+    const anchor = Math.min(hit.min, lastStart);
     setDragNow({
       type: "create",
       anchorDay: hit.day,
-      anchorMin: hit.min,
+      anchorMin: anchor,
       curDay: hit.day,
-      curMin: hit.min,
+      curMin: anchor,
     });
   };
 
@@ -223,6 +224,7 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
           startTime: toTime(m1),
           endTime: toTime(m2),
           color: COLORS[0].bg,
+          notes: [],
           isNew: true,
         });
       } else if (d.type === "move" && !d.moved) {
@@ -255,6 +257,7 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
           startTime,
           endTime,
           color: draft.color,
+          notes: draft.notes || [],
         },
       ]);
     } else {
@@ -269,6 +272,7 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
                 startTime,
                 endTime,
                 color: draft.color,
+                notes: draft.notes || [],
               }
             : e,
         ),
@@ -300,52 +304,51 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
   const heightPct = (a, b) => ((b - a) / RANGE_MIN) * 100;
 
   return (
-    <div className="hobo-grid min-h-full select-none pb-32">
-      {/* week label */}
-      <div className="px-3 pt-3 pb-2 text-center">
-        <span className="text-sm font-semibold tracking-wide text-fuji-text-dark">
-          {monday.toLocaleDateString(undefined, {
-            month: "long",
-            day: "numeric",
-          })}{" "}
-          –{" "}
-          {days[6].toLocaleDateString(undefined, {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </span>
-      </div>
+    <div className="hobo-grid min-h-full select-none pb-6">
+      {/* sticky week header: date range + day columns */}
+      <div className="sticky top-0 z-30 bg-fuji-content-bg">
+        <div className="px-3 py-1 text-center">
+          <span className="text-sm font-semibold tracking-wide text-fuji-text-dark">
+            {monday.toLocaleDateString(undefined, {
+              month: "long",
+              day: "numeric",
+            })}{" "}
+            –{" "}
+            {days[6].toLocaleDateString(undefined, {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </span>
+        </div>
 
-      {/* day header row */}
-      <div
-        className={`grid ${cols} sticky top-0 z-10 border-b border-fuji-border bg-fuji-paper/95 backdrop-blur-sm`}
-      >
-        <div className="border-r border-fuji-border" />
-        {days.map((d, i) => {
-          const today = d.toDateString() === todayStr;
-          return (
-            <div
-              key={i}
-              className={`border-r border-fuji-border px-1 py-1 text-center ${
-                today ? "bg-fuji-sunset-orange/10" : ""
-              }`}
-            >
-              <div className="text-[10px] font-semibold tracking-widest text-fuji-text-medium">
-                {DAY_NAMES[i]}
-              </div>
+        <div className={`grid ${cols} border-b border-fuji-border`}>
+          <div className="border-r border-fuji-border" />
+          {days.map((d, i) => {
+            const today = d.toDateString() === todayStr;
+            return (
               <div
-                className={`text-base leading-tight tabular-nums ${
-                  today
-                    ? "font-bold text-fuji-sunset-orange"
-                    : "text-fuji-text-dark"
+                key={i}
+                className={`border-r border-fuji-border px-1 py-1 text-center ${
+                  today ? "bg-fuji-sunset-orange/10" : ""
                 }`}
               >
-                {d.getDate()}
+                <div className="text-[10px] font-semibold tracking-widest text-fuji-text-medium">
+                  {DAY_NAMES[i]}
+                </div>
+                <div
+                  className={`text-base leading-tight tabular-nums ${
+                    today
+                      ? "font-bold text-fuji-sunset-orange"
+                      : "text-fuji-text-dark"
+                  }`}
+                >
+                  {d.getDate()}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {/* all-day memo row */}
@@ -369,7 +372,7 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
       </div>
 
       {/* timetable: time gutter + interactive day area */}
-      <div className="grid grid-cols-[3rem_1fr]">
+      <div className="mb-[10px] grid grid-cols-[3rem_1fr]">
         {/* hour gutter */}
         <div className="border-r border-fuji-border">
           {HOURS.map((h) => (
@@ -390,11 +393,12 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
           onMouseMove={(e) => {
             if (dragRef.current) return;
             const hit = hitTest(e.clientX, e.clientY);
-            if (hit) setHover({ day: hit.day, min: hit.min });
+            if (hit)
+              setHover({ day: hit.day, min: Math.min(hit.min, lastStart) });
           }}
           onMouseLeave={() => setHover(null)}
           className="relative"
-          style={{ height: `${HOURS.length * HOUR_REM}rem` }}
+          style={{ height: `${ROWS * HOUR_REM}rem` }}
         >
           {/* background grid lines */}
           <div className="pointer-events-none absolute inset-0 grid grid-cols-7">
@@ -575,6 +579,11 @@ export default function WeekView({ date = new Date(), events, setEvents }) {
                 ))}
               </div>
             </div>
+
+            <EventNotes
+              notes={draft.notes || []}
+              onChange={(notes) => setDraft({ ...draft, notes })}
+            />
 
             <div className="flex items-center justify-between">
               {!draft.isNew ? (

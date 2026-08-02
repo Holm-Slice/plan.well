@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   HOURS,
   HOUR_REM,
+  ROWS,
   DAY_START_MIN,
   DAY_END_MIN,
   RANGE_MIN,
@@ -12,30 +13,24 @@ import {
   toMin,
   toTime,
   clampMin,
-  snapMin,
+  floorSnapMin,
   fmtTime,
   layoutDay,
 } from "./timeGrid";
+import EventNotes from "./EventNotes";
+import { usePlanner } from "../state/PlannerContext";
 
 export default function DayView({ date = new Date(), events, setEvents }) {
   const dayIso = isoDay(date);
   const isToday = date.toDateString() === new Date().toDateString();
 
   /* per-day notes — one writing space per hour, shown in the 1/3 column */
-  const [notes, setNotes] = useState(() =>
-    JSON.parse(localStorage.getItem("hoboDayNotes") || "{}"),
-  );
-  useEffect(
-    () => localStorage.setItem("hoboDayNotes", JSON.stringify(notes)),
-    [notes],
-  );
+  const { dayNotes: allDayNotes, setDayNote } = usePlanner();
   const dayNotes =
-    notes[dayIso] && typeof notes[dayIso] === "object" ? notes[dayIso] : {};
-  const setNote = (h, v) =>
-    setNotes((p) => ({
-      ...p,
-      [dayIso]: { ...(typeof p[dayIso] === "object" ? p[dayIso] : {}), [h]: v },
-    }));
+    allDayNotes[dayIso] && typeof allDayNotes[dayIso] === "object"
+      ? allDayNotes[dayIso]
+      : {};
+  const setNote = (h, v) => setDayNote(dayIso, h, v);
 
   const [draft, setDraft] = useState(null); // event editor modal
   const [drag, setDrag] = useState(null); // transient drag state
@@ -60,7 +55,7 @@ export default function DayView({ date = new Date(), events, setEvents }) {
     if (!r) return null;
     const frac = (clientY - r.top) / r.height;
     const rawMin = DAY_START_MIN + frac * RANGE_MIN;
-    const min = clampMin(snapMin(rawMin));
+    const min = clampMin(floorSnapMin(rawMin));
     const hour = Math.max(
       HOURS[0],
       Math.min(HOURS[HOURS.length - 1], Math.floor(rawMin / 60)),
@@ -68,12 +63,16 @@ export default function DayView({ date = new Date(), events, setEvents }) {
     return { min, hour };
   };
 
+  /* the latest slot a new event may start in (keeps it inside the day) */
+  const lastStart = DAY_END_MIN - SNAP;
+
   /* ——— start a fresh create-drag from empty grid space ——— */
   const beginCreate = (e) => {
     if (e.button !== 0) return;
     const hit = hitTest(e.clientY);
     if (!hit) return;
-    setDragNow({ type: "create", anchorMin: hit.min, curMin: hit.min });
+    const anchor = Math.min(hit.min, lastStart);
+    setDragNow({ type: "create", anchorMin: anchor, curMin: anchor });
   };
 
   /* ——— start move / resize from an existing block ——— */
@@ -190,6 +189,7 @@ export default function DayView({ date = new Date(), events, setEvents }) {
           startTime: toTime(m1),
           endTime: toTime(m2),
           color: COLORS[0].bg,
+          notes: [],
           isNew: true,
         });
       } else if (d.type === "move" && !d.moved) {
@@ -221,13 +221,21 @@ export default function DayView({ date = new Date(), events, setEvents }) {
           startTime,
           endTime,
           color: draft.color,
+          notes: draft.notes || [],
         },
       ]);
     } else {
       setEvents((p) =>
         p.map((e) =>
           e.id === draft.id
-            ? { ...e, title, startTime, endTime, color: draft.color }
+            ? {
+                ...e,
+                title,
+                startTime,
+                endTime,
+                color: draft.color,
+                notes: draft.notes || [],
+              }
             : e,
         ),
       );
@@ -256,11 +264,11 @@ export default function DayView({ date = new Date(), events, setEvents }) {
   const segs = layoutDay(events, dayIso);
 
   return (
-    <div className="hobo-grid min-h-full select-none pb-32">
-      {/* date banner */}
-      <div className="flex items-end justify-between border-b border-fuji-border px-4 py-3">
+    <div className="hobo-grid min-h-full select-none pb-6">
+      {/* sticky date banner */}
+      <div className="sticky top-0 z-30 flex items-end justify-between border-b border-fuji-border bg-fuji-content-bg px-4 py-2">
         <div>
-          <div className="text-3xl font-bold leading-none text-fuji-text-dark tabular-nums">
+          <div className="text-2xl font-bold leading-none text-fuji-text-dark tabular-nums">
             {date.getDate()}
           </div>
           <div className="mt-1 text-[11px] uppercase tracking-[0.2em] text-fuji-text-medium">
@@ -297,13 +305,13 @@ export default function DayView({ date = new Date(), events, setEvents }) {
           onMouseMove={(e) => {
             if (dragRef.current) return;
             const hit = hitTest(e.clientY);
-            if (hit) setHoverMin(hit.min);
+            if (hit) setHoverMin(Math.min(hit.min, lastStart));
           }}
           onMouseLeave={() => setHoverMin(null)}
           className={`relative border-r border-fuji-border ${
             isToday ? "bg-fuji-sunset-orange/5" : ""
           }`}
-          style={{ height: `${HOURS.length * HOUR_REM}rem` }}
+          style={{ height: `${ROWS * HOUR_REM}rem` }}
         >
           {/* background grid lines */}
           <div className="pointer-events-none absolute inset-0">
@@ -457,6 +465,11 @@ export default function DayView({ date = new Date(), events, setEvents }) {
                 ))}
               </div>
             </div>
+
+            <EventNotes
+              notes={draft.notes || []}
+              onChange={(notes) => setDraft({ ...draft, notes })}
+            />
 
             <div className="flex items-center justify-between">
               {!draft.isNew ? (

@@ -164,15 +164,17 @@
   border-radius: 9999px;
   color: #7f8c8d; /* fuji-text-medium */
   transition: all 0.18s ease;
-  border: 1px solid transparent;
+  border: 1px solid rgba(120, 110, 90, 0.3);
+  background: #fdf6e3;
 }
 .hobo-tab:hover {
   color: #34495e; /* fuji-text-dark */
+  border-color: rgba(243, 156, 18, 0.5); /* fuji-sunset-orange */
 }
 .hobo-tab--active {
   color: #34495e;
-  background: #fdf6e3;
-  border-color: rgba(120, 110, 90, 0.3);
+  background: rgba(243, 156, 18, 0.15); /* fuji-sunset-orange tint */
+  border-color: #f39c12; /* fuji-sunset-orange */
   box-shadow: 0 1px 2px rgba(44, 62, 80, 0.08);
 }
 

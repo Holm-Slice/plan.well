@@ -4,8 +4,7 @@ import ThoughtsBar from "./ThoughtsBar";
 import DayView from "./DayView";
 import WeekView from "./WeekView";
 import MonthView from "./MonthView";
-import SpotifyPlayer from "./SpotifyPlayer"; // Import the new component
-import { isoDay } from "./timeGrid";
+import { usePlanner } from "../state/PlannerContext";
 
 /* ███─ Goals helper (reusable: weekly or per-day) ─███ */
 function Goals({ title, tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
@@ -16,9 +15,9 @@ function Goals({ title, tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
   };
 
   return (
-    <section className="flex flex-col flex-1 min-h-0">
+    <section className="flex flex-col flex-1 min-h-0 mt-[5px]">
       <h2 className="text-lg font-semibold mb-3">{title}</h2>
-      <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-3 pr-1 pb-24">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden space-y-3 px-1 pt-1 pb-24">
         <ul ref={listRef} className="space-y-3">
           {tasks.map((t, i) => (
             <li key={i} className="flex items-start gap-2">
@@ -91,9 +90,15 @@ export default function DayPlanner() {
   /* ——— (2b)  day / week tab ——— */
   const [view, setView] = useState("day"); // "day" | "week" | "month"
 
+  /* month view hides the thoughts bar — clear its reserved height */
+  useEffect(() => {
+    if (view === "month")
+      document.documentElement.style.setProperty("--thoughts-h", "0px");
+  }, [view]);
+
   /* Month view spans full width; day/week keep the left sidebar */
   const gridCols =
-    view === "month" ? "md:grid-cols-1" : "md:grid-cols-[300px_1fr]";
+    view === "month" ? "md:grid-cols-1" : "md:grid-cols-[220px_1fr]";
 
   /* ——— (3)  clock & weather (unchanged) ——— */
   const [clock, setClock] = useState("");
@@ -122,82 +127,37 @@ export default function DayPlanner() {
     return () => clearInterval(id);
   }, []);
 
-  /* ——— (4)  weekly goals state ——— */
-  const [tasks, setTasks] = useState(() =>
-    JSON.parse(localStorage.getItem("weeklyGoals") || "[]"),
-  );
+  /* ——— (4)  weekly / daily goals + shared events, from the planner store ——— */
+  const { events, setEvents, weeklyGoals, dailyGoalsFor } = usePlanner();
+  const { tasks, add, toggle, edit, remove } = weeklyGoals;
   const listRef = useRef(null);
-  const add = () => setTasks((p) => [...p, { text: "", completed: false }]);
-  const toggle = (i) =>
-    setTasks((p) =>
-      p.map((t, idx) => (idx === i ? { ...t, completed: !t.completed } : t)),
-    );
-  const edit = (i, txt) =>
-    setTasks((p) => p.map((t, idx) => (idx === i ? { ...t, text: txt } : t)));
-  const remove = (i) => setTasks((p) => p.filter((_, idx) => idx !== i));
-  useEffect(
-    () => localStorage.setItem("weeklyGoals", JSON.stringify(tasks)),
-    [tasks],
-  );
 
-  /* ——— (4a)  daily goals state — a checklist per calendar day ——— */
-  const dayKey = isoDay(date);
+  const {
+    tasks: dayTasks,
+    add: dayAdd,
+    toggle: dayToggle,
+    edit: dayEdit,
+    remove: dayRemove,
+  } = dailyGoalsFor(date);
   const dailyListRef = useRef(null);
-  const [dailyAll, setDailyAll] = useState(() =>
-    JSON.parse(localStorage.getItem("dailyGoals") || "{}"),
-  );
-  useEffect(
-    () => localStorage.setItem("dailyGoals", JSON.stringify(dailyAll)),
-    [dailyAll],
-  );
-  const dayTasks = dailyAll[dayKey] || [];
-  const setDay = (fn) =>
-    setDailyAll((p) => ({ ...p, [dayKey]: fn(p[dayKey] || []) }));
-  const dayAdd = () => setDay((l) => [...l, { text: "", completed: false }]);
-  const dayToggle = (i) =>
-    setDay((l) =>
-      l.map((t, idx) => (idx === i ? { ...t, completed: !t.completed } : t)),
-    );
-  const dayEdit = (i, txt) =>
-    setDay((l) => l.map((t, idx) => (idx === i ? { ...t, text: txt } : t)));
-  const dayRemove = (i) => setDay((l) => l.filter((_, idx) => idx !== i));
-
-  /* ——— (4b)  unified scheduled events shared by day / week / month ——— */
-  const [events, setEvents] = useState(() => {
-    const unified = localStorage.getItem("hoboEvents");
-    if (unified) return JSON.parse(unified);
-    // one-time migration: merge the old per-view stores, de-duped by id
-    const legacy = [
-      ...JSON.parse(localStorage.getItem("hoboMonthEvents") || "[]"),
-      ...JSON.parse(localStorage.getItem("hoboWeekEvents") || "[]"),
-    ];
-    const byId = new Map();
-    legacy.forEach((e) =>
-      byId.set(e.id, { startTime: "09:00", endTime: "10:00", ...e }),
-    );
-    return [...byId.values()];
-  });
-  useEffect(
-    () => localStorage.setItem("hoboEvents", JSON.stringify(events)),
-    [events],
-  );
 
   /* ——— (5)  sidebars / timeline share same style ——— */
   const sticky =
     "sticky top-0 h-screen overflow-y-auto bg-fuji-content-bg"; /* Updated background */
   const padVar = {
-    paddingTop: "var(--header-h)",
-    height: "calc(100vh - var(--header-h))",
+    height: "calc(100vh - var(--header-h) - var(--thoughts-h, 0px))",
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col h-screen overflow-hidden">
       {/* Header (ref for measurement) */}
       <Header
         ref={headerRef}
         currentTime={clock}
         temperature={temp}
         selectedDate={date}
+        view={view}
+        setView={setView}
         onToggleSidebar={() => setOpen((o) => !o)}
       />
 
@@ -211,7 +171,6 @@ export default function DayPlanner() {
             className={`${sticky} hidden md:flex flex-col gap-4 border-r border-fuji-border p-4`}
             style={padVar}
           >
-            <SpotifyPlayer />
             {view === "day" && (
               <Goals
                 title="Daily Goals"
@@ -239,32 +198,10 @@ export default function DayPlanner() {
 
         {/* Timeline */}
         <main
-          className="flex flex-col h-[calc(100vh-6rem)] overflow-hidden bg-fuji-paper"
+          className="flex flex-col overflow-hidden bg-fuji-paper"
           style={padVar}
         >
-          {/* Day / Week tabs */}
-          <div className="flex justify-center gap-2 border-b border-fuji-border bg-fuji-content-bg/60 py-2">
-            <button
-              onClick={() => setView("day")}
-              className={`hobo-tab ${view === "day" ? "hobo-tab--active" : ""}`}
-            >
-              Day
-            </button>
-            <button
-              onClick={() => setView("week")}
-              className={`hobo-tab ${view === "week" ? "hobo-tab--active" : ""}`}
-            >
-              Week
-            </button>
-            <button
-              onClick={() => setView("month")}
-              className={`hobo-tab ${view === "month" ? "hobo-tab--active" : ""}`}
-            >
-              Month
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 min-h-0 overflow-y-auto">
             {view === "day" ? (
               <DayView date={date} events={events} setEvents={setEvents} />
             ) : view === "week" ? (
@@ -287,7 +224,6 @@ export default function DayPlanner() {
             >
               ✕
             </button>
-            <SpotifyPlayer />
             {view === "day" && (
               <Goals
                 title="Daily Goals"
@@ -313,6 +249,9 @@ export default function DayPlanner() {
           </aside>
         )}
       </div>
+
+      {/* Thoughts bar — hidden on the month view */}
+      {view !== "month" && <ThoughtsBar />}
     </div>
   );
 }

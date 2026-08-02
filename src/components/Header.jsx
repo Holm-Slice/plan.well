@@ -27,7 +27,7 @@
 import React, { forwardRef } from "react";
 
 const Header = forwardRef(
-  ({ currentTime, temperature, selectedDate, onToggleSidebar }, ref) => (
+  ({ currentTime, temperature, selectedDate, onToggleSidebar, view, setView }, ref) => (
     <header
       ref={ref} /* <── ref now attached  */
       className="sticky top-0 z-50 bg-fuji-content-bg border-b border-fuji-border" /* Updated classes */
@@ -49,6 +49,36 @@ const Header = forwardRef(
             {/* Updated text color */}
             {currentTime} | {temperature}°
           </span>
+
+          {/* View selectors — centered under the current info */}
+          {view && setView && (
+            <div className="mt-2 grid w-full max-w-xs grid-cols-3 gap-2">
+              <button
+                onClick={() => setView("day")}
+                className={`hobo-tab justify-self-center ${
+                  view === "day" ? "hobo-tab--active" : ""
+                }`}
+              >
+                Day
+              </button>
+              <button
+                onClick={() => setView("week")}
+                className={`hobo-tab justify-self-center ${
+                  view === "week" ? "hobo-tab--active" : ""
+                }`}
+              >
+                Week
+              </button>
+              <button
+                onClick={() => setView("month")}
+                className={`hobo-tab justify-self-center ${
+                  view === "month" ? "hobo-tab--active" : ""
+                }`}
+              >
+                Month
+              </button>
+            </div>
+          )}
         </div>
 
         <button

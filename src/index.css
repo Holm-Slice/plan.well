@@ -35,12 +35,20 @@
   ); /* Shadow color based on fuji-sky-dark */
 
   /* Fonts */
-  --font-family-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; /* Keeping Inter, adding fallbacks */
-  --font-family-pixel: "Press Start 2P", "Courier New", Courier, monospace; /* Optional pixel font if we want to use it */
+  --font-family-sans:
+    "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; /* Keeping Inter, adding fallbacks */
+  --font-family-pixel:
+    "Press Start 2P", "Courier New", Courier, monospace; /* Optional pixel font if we want to use it */
 }
 
 /* Apply base font and background to body */
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden; /* lock the document so only inner areas scroll */
+  }
   body {
     font-family: var(--font-family-sans);
     background-color: var(

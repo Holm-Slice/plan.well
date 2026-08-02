@@ -5,18 +5,16 @@ import {
   Navigate,
 } from "react-router-dom";
 import DayPlanner from "./Components/DayPlanner";
-import ThoughtsBar from "./Components/ThoughtsBar";
+import { PlannerProvider } from "./state/PlannerContext";
 
 // import NavBar from "./components/NavBar";
 
 function App() {
   return (
     <div className="min-h-screen bg-fuji-paper text-fuji-text-dark font-sans">
-      <DayPlanner />
-      {/* Thoughts */}
-      <div className="mb-8">
-        <ThoughtsBar />
-      </div>
+      <PlannerProvider>
+        <DayPlanner />
+      </PlannerProvider>
     </div>
     // <Router>
     //   <div className="min-h-screen bg-gray-100 font-sans"> // Note: Original had bg-gray-100

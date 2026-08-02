@@ -4,9 +4,10 @@
 
 export const HOURS = Array.from({ length: 22 }, (_, i) => i + 3); // 03:00 → 24:00
 export const HOUR_REM = 12; // height of one hour row
-export const DAY_START_MIN = HOURS[0] * 60; // 300 (5:00)
-export const DAY_END_MIN = (HOURS[HOURS.length - 1] + 1) * 60; // 1440 (24:00)
-export const RANGE_MIN = DAY_END_MIN - DAY_START_MIN; // 1140
+export const DAY_START_MIN = HOURS[0] * 60; // 180 (3:00)
+export const DAY_END_MIN = (HOURS[HOURS.length - 1] + 1) * 60; // 1500 (end of the 24:00 block)
+export const ROWS = HOURS.length; // one hour block per label (22)
+export const RANGE_MIN = DAY_END_MIN - DAY_START_MIN; // 1320 (22 hours)
 export const SNAP = 15; // move / resize snap to 15-minute increments
 
 export const COLORS = [
@@ -34,6 +35,8 @@ export const toTime = (min) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 export const clampMin = (m) =>
   Math.max(DAY_START_MIN, Math.min(DAY_END_MIN, m));
 export const snapMin = (m) => Math.round(m / SNAP) * SNAP;
+// Floor to the slot the cursor is physically over (no half-way rounding).
+export const floorSnapMin = (m) => Math.floor(m / SNAP) * SNAP;
 export const fmtTime = (t) => {
   const [h, m] = (t || "00:00").split(":").map(Number);
   const ap = h < 12 ? "AM" : "PM";
