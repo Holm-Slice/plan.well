@@ -13,6 +13,11 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
+/* How many proxies in front of the app to trust for the client's address,
+   which rate limiting keys on. Too low and visitors share a limit; too high
+   and a forged X-Forwarded-For header evades it. Unset means no proxy. */
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 0);
+
 /* Standard security headers (CSP is not needed here — this is a pure JSON API). */
 app.use(helmet());
 
@@ -29,7 +34,12 @@ app.use(
 
 app.use(express.json({ limit: "100kb" }));
 
-app.get("/health", (req, res) => res.json({ ok: true }));
+app.get("/health", (req, res) => {
+  /* Set LOG_PROXY_HEADERS=true briefly to work out TRUST_PROXY_HOPS. */
+  if (process.env.LOG_PROXY_HEADERS === "true" && req.query.proxy)
+    console.log("x-forwarded-for:", req.headers["x-forwarded-for"], "ip:", req.ip);
+  res.json({ ok: true });
+});
 
 app.use("/auth", authRouter);
 

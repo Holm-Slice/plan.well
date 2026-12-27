@@ -1,0 +1,25 @@
+# Render Blueprint for the dev API. See docs/deploy-dev.md.
+services:
+  - type: web
+    name: planwell-api-dev
+    runtime: node
+    plan: free
+    region: ohio # can't be changed later; keep it near the database
+    branch: dev
+    rootDir: server
+    buildCommand: npm ci --include=dev && npx prisma generate
+    # Free services have no pre-deploy step, so migrations run at startup.
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.2
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"
