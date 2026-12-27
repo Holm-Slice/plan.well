@@ -12,27 +12,46 @@ class ApiError extends Error {
 
 let refreshInFlight = null;
 
-/* Exchanges the stored refresh token for a new session. Concurrent 401s
-   share one in-flight refresh instead of racing to rotate the token
-   multiple times (each rotation invalidates the previous refresh token). */
-async function refreshSession() {
-  if (!refreshInFlight) {
-    refreshInFlight = rawFetch("/auth/refresh", {
+const userIdOf = (accessToken) =>
+  JSON.parse(atob(accessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))
+    .sub;
+
+async function rotateSession() {
+  const refreshToken = tokenStore.getRefreshToken();
+  if (!refreshToken) throw new ApiError(401, { error: "Signed out" });
+  const previous = tokenStore.getAccessToken();
+  try {
+    const session = await rawFetch("/auth/refresh", {
       method: "POST",
-      body: { refreshToken: tokenStore.getRefreshToken() },
-    })
-      .then((session) => {
-        tokenStore.setSession(session);
-        return session;
-      })
-      .catch((err) => {
-        tokenStore.clear();
-        throw err;
-      })
-      .finally(() => {
-        refreshInFlight = null;
-      });
+      body: { refreshToken },
+    });
+    tokenStore.setSession(session);
+    if (previous && userIdOf(previous) !== userIdOf(session.accessToken)) {
+      /* Another tab signed in as someone else. Reload rather than let this
+         tab save one person's planner into the other's account. */
+      window.location.reload();
+      throw new ApiError(401, { error: "Signed in as a different account" });
+    }
+    return session;
+  } catch (err) {
+    // Only a rejected token ends the session; a network blip must not.
+    if (err.status === 401 && tokenStore.getRefreshToken() === refreshToken)
+      tokenStore.clear();
+    throw err;
   }
+}
+
+/* Exchanges the stored refresh token for a new session. Each rotation
+   invalidates the previous token, so concurrent 401s share one refresh, and
+   a lock makes tabs take turns. */
+function refreshSession() {
+  refreshInFlight ??= (
+    navigator.locks
+      ? navigator.locks.request("auth-refresh", rotateSession)
+      : rotateSession()
+  ).finally(() => {
+    refreshInFlight = null;
+  });
   return refreshInFlight;
 }
 
@@ -81,6 +100,20 @@ export const authApi = {
   logout: (refreshToken) =>
     rawFetch("/auth/logout", { method: "POST", body: { refreshToken } }),
   me: () => rawFetch("/auth/me", { auth: true }),
+};
+
+export const plannerApi = {
+  async load() {
+    const [events, dayNotes, weekMemos, goals, thoughts] = await Promise.all([
+      apiFetch("/events"),
+      apiFetch("/day-notes"),
+      apiFetch("/week-memos"),
+      apiFetch("/goals?all=true"),
+      apiFetch("/thought"),
+    ]);
+    return { events, dayNotes, weekMemos, goals, thoughts };
+  },
+  request: apiFetch,
 };
 
 export { ApiError };

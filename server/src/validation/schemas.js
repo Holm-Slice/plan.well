@@ -22,6 +22,10 @@ export const oauthSchema = z.object({
   idToken: z.string().min(1).max(4000),
 });
 
+export const idParamSchema = z.object({
+  id: z.string().regex(/^[A-Za-z0-9-]{8,64}$/, "Invalid id"),
+});
+
 export const eventCreateSchema = z.object({
   title: z.string().trim().min(1).max(200),
   start: isoDate,
@@ -36,7 +40,7 @@ export const eventUpdateSchema = eventCreateSchema.partial();
 
 export const dayNoteSchema = z.object({
   date: isoDate,
-  hour: z.number().int().min(0).max(23),
+  hour: z.number().int().min(0).max(24), // the day grid ends with a 24:00 row
   text: z.string().max(5000),
 });
 
@@ -47,12 +51,21 @@ export const weekMemoSchema = z.object({
 
 export const goalQuerySchema = z.object({
   date: isoDate.optional(),
+  all: z.literal("true").optional(),
 });
 
 export const goalCreateSchema = z.object({
   date: isoDate.optional(),
   text: z.string().trim().max(500).optional().default(""),
   position: z.number().int().min(0).optional().default(0),
+});
+
+/* full-row upsert under an id the client generated */
+export const goalPutSchema = z.object({
+  date: isoDate.nullable(),
+  text: z.string().max(500),
+  completed: z.boolean(),
+  position: z.number().int().min(0),
 });
 
 export const goalUpdateSchema = z.object({

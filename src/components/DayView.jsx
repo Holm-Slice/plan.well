@@ -214,7 +214,7 @@ export default function DayView({ date = new Date(), events, setEvents }) {
       setEvents((p) => [
         ...p,
         {
-          id: Date.now(),
+          id: crypto.randomUUID(),
           title,
           start: draft.start,
           end: draft.end,
@@ -406,6 +406,7 @@ export default function DayView({ date = new Date(), events, setEvents }) {
             >
               <textarea
                 value={dayNotes[h] || ""}
+                maxLength={5000}
                 onChange={(e) => setNote(h, e.target.value)}
                 className="hobo-write h-full w-full resize-none px-2 py-1 text-[12px] leading-snug"
               />
@@ -432,6 +433,7 @@ export default function DayView({ date = new Date(), events, setEvents }) {
               autoFocus
               type="text"
               value={draft.title}
+              maxLength={200}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               onKeyDown={(e) => e.key === "Enter" && saveDraft()}
               placeholder="Add title"

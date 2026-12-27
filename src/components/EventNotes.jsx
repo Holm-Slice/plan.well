@@ -62,6 +62,7 @@ export default function EventNotes({ notes = [], onChange }) {
                 ref={(el) => (inputs.current[i] = el)}
                 type="text"
                 value={n}
+                maxLength={2000}
                 onChange={(e) => update(i, e.target.value)}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 placeholder="Comment…"

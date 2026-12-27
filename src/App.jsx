@@ -1,4 +1,4 @@
-import DayPlanner from "./Components/DayPlanner";
+import DayPlanner from "./components/DayPlanner";
 import { PlannerProvider } from "./state/PlannerContext";
 import { AuthProvider, useAuth } from "./state/AuthContext";
 import AuthScreen from "./components/AuthScreen";
@@ -6,7 +6,7 @@ import AuthScreen from "./components/AuthScreen";
 // import NavBar from "./components/NavBar";
 
 function AuthGate() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
 
   if (status === "loading") {
     return (
@@ -21,7 +21,7 @@ function AuthGate() {
   }
 
   return (
-    <PlannerProvider>
+    <PlannerProvider key={user.id}>
       <DayPlanner />
     </PlannerProvider>
   );

@@ -337,7 +337,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
       setEvents((p) => [
         ...p,
         {
-          id: Date.now(),
+          id: crypto.randomUUID(),
           title,
           start,
           end,
@@ -690,6 +690,7 @@ export default function MonthView({ date = new Date(), events, setEvents }) {
               autoFocus
               type="text"
               value={draft.title}
+              maxLength={200}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               onKeyDown={(e) => e.key === "Enter" && saveDraft()}
               placeholder="Add title"

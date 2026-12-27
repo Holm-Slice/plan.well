@@ -69,6 +69,7 @@ export default function ThoughtsBar({ date = new Date() }) {
           <textarea
             id="thoughts"
             rows={3}
+            maxLength={20000}
             className="w-full resize-none rounded-lg border border-fuji-border bg-fuji-paper p-3 placeholder:text-fuji-text-light focus:border-transparent focus:outline-none focus:ring-2 focus:ring-fuji-sunset-orange"
             placeholder="Reflect on your day...The good, the bad, and the ugly."
             value={thoughts}

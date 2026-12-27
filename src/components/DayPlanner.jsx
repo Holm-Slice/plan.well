@@ -31,6 +31,7 @@ function Goals({ title, tasks, onAdd, onToggle, onEdit, onRemove, listRef }) {
                 value={t.text}
                 onChange={(e) => autoSize(e, i)}
                 rows={1}
+                maxLength={500}
                 placeholder={`Goal ${i + 1}`}
                 className={`flex-1 resize-none overflow-hidden border border-fuji-border rounded px-2 py-1 whitespace-pre-wrap break-words focus:outline-none focus:ring-2 focus:ring-fuji-sunset-orange ${
                   t.completed ? "line-through text-fuji-text-light" : ""

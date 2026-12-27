@@ -2,7 +2,11 @@ import { Router } from "express";
 import { prisma } from "../prisma.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { validate } from "../middleware/validate.js";
-import { eventCreateSchema, eventUpdateSchema } from "../validation/schemas.js";
+import {
+  eventCreateSchema,
+  eventUpdateSchema,
+  idParamSchema,
+} from "../validation/schemas.js";
 
 export const eventsRouter = Router();
 
@@ -25,6 +29,27 @@ eventsRouter.post(
       data: { userId: req.userId, ...req.body },
     });
     res.status(201).json(event);
+  }),
+);
+
+/* Create or replace by client-generated id, so retries are harmless. An id
+   owned by someone else matches no row here and then fails as a duplicate. */
+eventsRouter.put(
+  "/:id",
+  validate(idParamSchema, "params"),
+  validate(eventCreateSchema),
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { count } = await prisma.event.updateMany({
+      where: { id, userId: req.userId },
+      data: req.body,
+    });
+    if (count === 0) {
+      await prisma.event.create({
+        data: { ...req.body, id, userId: req.userId },
+      });
+    }
+    res.status(204).end();
   }),
 );
 

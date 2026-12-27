@@ -7,7 +7,6 @@
 const REFRESH_KEY = "authRefreshToken";
 
 let accessToken = null;
-let refreshToken = localStorage.getItem(REFRESH_KEY);
 const listeners = new Set();
 
 function notify() {
@@ -20,22 +19,21 @@ export const tokenStore = {
     accessToken = token;
     notify();
   },
-  getRefreshToken: () => refreshToken,
+  /* Always read from storage: another tab may have rotated the token, which
+     invalidates any copy held here. */
+  getRefreshToken: () => localStorage.getItem(REFRESH_KEY),
   setRefreshToken(token) {
-    refreshToken = token;
     if (token) localStorage.setItem(REFRESH_KEY, token);
     else localStorage.removeItem(REFRESH_KEY);
     notify();
   },
   setSession({ accessToken: at, refreshToken: rt }) {
     accessToken = at;
-    refreshToken = rt;
     localStorage.setItem(REFRESH_KEY, rt);
     notify();
   },
   clear() {
     accessToken = null;
-    refreshToken = null;
     localStorage.removeItem(REFRESH_KEY);
     notify();
   },

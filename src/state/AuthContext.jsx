@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { authApi } from "../api/client";
 import { tokenStore } from "../api/tokenStore";
 
@@ -49,7 +56,14 @@ export function AuthProvider({ children }) {
     applySession(await authApi.loginWithApple(idToken));
   };
 
+  /* lets the planner finish saving first; it returns false to cancel */
+  const beforeLogout = useRef(null);
+  const setBeforeLogout = useCallback((fn) => {
+    beforeLogout.current = fn;
+  }, []);
+
   const logout = async () => {
+    if (beforeLogout.current && !(await beforeLogout.current())) return;
     const refreshToken = tokenStore.getRefreshToken();
     tokenStore.clear();
     setUser(null);
@@ -66,6 +80,7 @@ export function AuthProvider({ children }) {
     loginWithGoogle,
     loginWithApple,
     logout,
+    setBeforeLogout,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
