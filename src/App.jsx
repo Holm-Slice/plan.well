@@ -1,20 +1,38 @@
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
 import DayPlanner from "./Components/DayPlanner";
 import { PlannerProvider } from "./state/PlannerContext";
+import { AuthProvider, useAuth } from "./state/AuthContext";
+import AuthScreen from "./components/AuthScreen";
 
 // import NavBar from "./components/NavBar";
+
+function AuthGate() {
+  const { status } = useAuth();
+
+  if (status === "loading") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-fuji-paper text-sm text-fuji-text-medium">
+        Loading…
+      </div>
+    );
+  }
+
+  if (status === "unauthenticated") {
+    return <AuthScreen />;
+  }
+
+  return (
+    <PlannerProvider>
+      <DayPlanner />
+    </PlannerProvider>
+  );
+}
 
 function App() {
   return (
     <div className="min-h-screen bg-fuji-paper text-fuji-text-dark font-sans">
-      <PlannerProvider>
-        <DayPlanner />
-      </PlannerProvider>
+      <AuthProvider>
+        <AuthGate />
+      </AuthProvider>
     </div>
     // <Router>
     //   <div className="min-h-screen bg-gray-100 font-sans"> // Note: Original had bg-gray-100

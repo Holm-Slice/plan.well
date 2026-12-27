@@ -1,33 +1,13 @@
-// // src/components/Header.jsx
-// export default function Header({ currentTime, temperature, selectedDate }) {
-//   return (
-//     <div className="sticky top-0 z-50 bg-white px-6 py-4 border-b border-gray-200">
-//       <h1 className="text-xl font-semibold">
-//         {selectedDate.toLocaleDateString(undefined, {
-//           weekday: "long",
-//           year: "numeric",
-//           month: "long",
-//           day: "numeric",
-//         })}
-//       </h1>
-//       <div className="flex items-center gap-4 mt-2">
-//         <span className="text-lg font-bold">{currentTime}</span>
-//         <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-//           <span className="text-xs">{temperature}°</span>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-// src/components/Header.jsx
-
-// src/components/Header.jsx
-// src/components/Header.jsx
-// src/components/Header.jsx
 import React, { forwardRef } from "react";
+import { useAuth } from "../state/AuthContext";
 
-const Header = forwardRef(
-  ({ currentTime, temperature, selectedDate, onToggleSidebar, view, setView }, ref) => (
+const Header = forwardRef(function Header(
+  { currentTime, temperature, selectedDate, onToggleSidebar, view, setView },
+  ref,
+) {
+  const { user, logout } = useAuth();
+
+  return (
     <header
       ref={ref} /* <── ref now attached  */
       className="sticky top-0 z-50 bg-fuji-content-bg border-b border-fuji-border" /* Updated classes */
@@ -81,16 +61,27 @@ const Header = forwardRef(
           )}
         </div>
 
-        <button
-          onClick={onToggleSidebar}
-          className="block md:hidden text-2xl text-fuji-sunset-orange w-6 text-right" /* Updated text color */
-          title="Open sidebar"
-        >
-          ☰
-        </button>
+        <div className="flex items-center gap-3">
+          {user && (
+            <button
+              onClick={logout}
+              className="hidden md:block text-xs text-fuji-text-medium hover:text-fuji-sunset-orange hover:underline"
+              title={`Log out (${user.email})`}
+            >
+              Log out
+            </button>
+          )}
+          <button
+            onClick={onToggleSidebar}
+            className="block md:hidden text-2xl text-fuji-sunset-orange w-6 text-right" /* Updated text color */
+            title="Open sidebar"
+          >
+            ☰
+          </button>
+        </div>
       </div>
     </header>
-  )
-);
+  );
+});
 
 export default Header;

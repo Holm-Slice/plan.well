@@ -10,14 +10,45 @@ datasource db {
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
-  passwordHash String
+  passwordHash String? // null for OAuth-only accounts (Google/Apple sign-in)
+  name         String?
   createdAt    DateTime @default(now())
 
-  events      Event[]
-  dayNotes    DayNote[]
-  weekMemos   WeekMemo[]
-  goals       Goal[]
-  thoughts    Thought[]
+  events        Event[]
+  dayNotes      DayNote[]
+  weekMemos     WeekMemo[]
+  goals         Goal[]
+  thoughts      Thought[]
+  oauthAccounts OAuthAccount[]
+  refreshTokens RefreshToken[]
+}
+
+/* links a User to a third-party identity (Google/Apple). A user can have
+   both a password and one or more linked providers. */
+model OAuthAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String // "google" | "apple"
+  providerAccountId String // the provider's stable subject/user id
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/* long-lived, revocable session token that mints short-lived access tokens.
+   Only a hash is stored so a database leak alone can't be used to log in. */
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 /* one scheduled block, shared by Day / Week / Month views */

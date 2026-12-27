@@ -2,7 +2,6 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
 import { authRouter } from "./routes/auth.js";
 import { eventsRouter } from "./routes/events.js";
 import { dayNotesRouter } from "./routes/dayNotes.js";
@@ -30,17 +29,9 @@ app.use(
 
 app.use(express.json({ limit: "100kb" }));
 
-/* Brute-force / credential-stuffing guard on auth endpoints. */
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
 app.get("/health", (req, res) => res.json({ ok: true }));
 
-app.use("/auth", authLimiter, authRouter);
+app.use("/auth", authRouter);
 
 app.use("/events", requireAuth, eventsRouter);
 app.use("/day-notes", requireAuth, dayNotesRouter);

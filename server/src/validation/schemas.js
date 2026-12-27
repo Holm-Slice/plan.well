@@ -14,6 +14,14 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const refreshSchema = z.object({
+  refreshToken: z.string().min(1).max(500),
+});
+
+export const oauthSchema = z.object({
+  idToken: z.string().min(1).max(4000),
+});
+
 export const eventCreateSchema = z.object({
   title: z.string().trim().min(1).max(200),
   start: isoDate,
